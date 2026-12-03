@@ -35,13 +35,13 @@ final class VoiceInput {
         guard SFSpeechRecognizer.authorizationStatus() == .authorized,
               AVCaptureDevice.authorizationStatus(for: .audio) == .authorized else {
             Self.requestPermissions { [weak self] ok in
-                if ok { self?.start() } else { self?.onMessage?(L("마이크/음성 인식 권한이 필요해요 (시스템 설정 → 개인정보 보호)", "Microphone and Speech Recognition access are required (System Settings → Privacy & Security)")) }
+                if ok { self?.start() } else { self?.onMessage?(L("마이크/음성 인식 권한이 필요해요 (시스템 설정 → 개인정보 보호)", "Microphone and Speech Recognition access are required (System Settings → Privacy & Security)", "需要麦克风和语音识别权限（系统设置 → 隐私与安全性）")) }
             }
             return
         }
         recognizer = SFSpeechRecognizer(locale: Locale(identifier: settings.voiceLocale))
         guard let recognizer, recognizer.isAvailable else {
-            onMessage?(L("음성 인식을 사용할 수 없어요 (\(settings.voiceLocale))", "Speech recognition isn't available (\(settings.voiceLocale))"))
+            onMessage?(L("음성 인식을 사용할 수 없어요 (\(settings.voiceLocale))", "Speech recognition isn't available (\(settings.voiceLocale))", "无法使用语音识别（\(settings.voiceLocale)）"))
             return
         }
 
@@ -55,7 +55,7 @@ final class VoiceInput {
         let input = engine.inputNode
         let format = input.outputFormat(forBus: 0)
         guard format.sampleRate > 0 else {
-            onMessage?(L("마이크 입력 장치를 찾을 수 없어요", "No microphone input device found"))
+            onMessage?(L("마이크 입력 장치를 찾을 수 없어요", "No microphone input device found", "找不到麦克风输入设备"))
             return
         }
         input.removeTap(onBus: 0)
@@ -67,7 +67,7 @@ final class VoiceInput {
             try engine.start()
         } catch {
             input.removeTap(onBus: 0)
-            onMessage?(L("마이크를 시작하지 못했어요: \(error.localizedDescription)", "Couldn't start the microphone: \(error.localizedDescription)"))
+            onMessage?(L("마이크를 시작하지 못했어요: \(error.localizedDescription)", "Couldn't start the microphone: \(error.localizedDescription)", "无法启动麦克风：\(error.localizedDescription)"))
             return
         }
 
@@ -114,7 +114,7 @@ final class VoiceInput {
         request = nil
         let text = latestText.trimmingCharacters(in: .whitespacesAndNewlines)
         latestText = ""
-        guard !text.isEmpty else { onMessage?(L("인식된 말이 없어요", "Didn't catch anything")); return }
+        guard !text.isEmpty else { onMessage?(L("인식된 말이 없어요", "Didn't catch anything", "没听清")); return }
         insert(text)
     }
 
@@ -122,15 +122,15 @@ final class VoiceInput {
     private func command(for text: String) -> (() -> Void)? {
         let t = text.lowercased().trimmingCharacters(in: CharacterSet.punctuationCharacters.union(.whitespaces))
         switch t {
-        case "엔터", "전송", "보내", "enter", "send": return { InputSynth.pressEnter() }
-        case "취소", "이스케이프", "escape", "cancel": return { InputSynth.pressEscape() }
+        case "엔터", "전송", "보내", "enter", "send", "发送", "回车", "确定": return { InputSynth.pressEnter() }
+        case "취소", "이스케이프", "escape", "cancel", "取消": return { InputSynth.pressEscape() }
         default: return nil
         }
     }
 
     private func insert(_ text: String) {
         if let cmd = command(for: text) {
-            onMessage?(L("명령: \(text)", "Command: \(text)"))
+            onMessage?(L("명령: \(text)", "Command: \(text)", "命令：\(text)"))
             cmd()
             return
         }
@@ -147,6 +147,6 @@ final class VoiceInput {
         } else {
             doPaste()
         }
-        onMessage?(L("입력: \(text)", "Typed: \(text)"))
+        onMessage?(L("입력: \(text)", "Typed: \(text)", "已输入：\(text)"))
     }
 }
