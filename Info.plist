@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleDevelopmentRegion</key><string>en</string>
-    <key>CFBundleLocalizations</key><array><string>en</string><string>ko</string></array>
+    <key>CFBundleLocalizations</key><array><string>en</string><string>ko</string><string>zh-Hans</string></array>
     <key>CFBundleName</key><string>PodMouse</string>
     <key>CFBundleDisplayName</key><string>PodMouse</string>
     <key>CFBundleIdentifier</key><string>com.iungjang.podmouse</string>

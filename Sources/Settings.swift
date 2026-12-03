@@ -19,17 +19,17 @@ enum PodAction: String, CaseIterable, Identifiable, Codable {
 
     var label: String {
         switch self {
-        case .none: return L("없음", "None")
-        case .leftClick: return L("왼쪽 클릭", "Left click")
-        case .rightClick: return L("오른쪽 클릭", "Right click")
-        case .doubleClick: return L("더블 클릭", "Double click")
-        case .toggleDrag: return L("드래그 시작/끝", "Start/end drag")
-        case .toggleVoice: return L("음성 입력 시작/끝", "Start/stop voice input")
-        case .toggleMouse: return L("마우스 모드 켜기/끄기", "Toggle mouse mode")
-        case .toggleScroll: return L("스크롤 모드 켜기/끄기", "Toggle scroll mode")
-        case .recenter: return L("커서 화면 중앙으로", "Center cursor")
-        case .pressEnter: return L("Enter 키", "Enter key")
-        case .pressEscape: return L("Esc 키", "Esc key")
+        case .none: return L("없음", "None", "无")
+        case .leftClick: return L("왼쪽 클릭", "Left click", "左键点击")
+        case .rightClick: return L("오른쪽 클릭", "Right click", "右键点击")
+        case .doubleClick: return L("더블 클릭", "Double click", "双击")
+        case .toggleDrag: return L("드래그 시작/끝", "Start/end drag", "开始/结束拖动")
+        case .toggleVoice: return L("음성 입력 시작/끝", "Start/stop voice input", "开始/停止语音输入")
+        case .toggleMouse: return L("마우스 모드 켜기/끄기", "Toggle mouse mode", "开关鼠标模式")
+        case .toggleScroll: return L("스크롤 모드 켜기/끄기", "Toggle scroll mode", "开关滚动模式")
+        case .recenter: return L("커서 화면 중앙으로", "Center cursor", "光标居中")
+        case .pressEnter: return L("Enter 키", "Enter key", "回车键")
+        case .pressEscape: return L("Esc 키", "Esc key", "Esc 键")
         }
     }
 }
@@ -48,13 +48,13 @@ enum PodTrigger: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .nod: return L("고개 까딱 (끄덕)", "Nod")
-        case .tiltRight: return L("오른쪽으로 갸웃", "Tilt right")
-        case .tiltLeft: return L("왼쪽으로 갸웃", "Tilt left")
-        case .shake: return L("도리도리", "Head shake")
-        case .stemSingle: return L("기둥 1번 누르기", "Stem press ×1")
-        case .stemDouble: return L("기둥 2번 누르기", "Stem press ×2")
-        case .stemTriple: return L("기둥 3번 누르기", "Stem press ×3")
+        case .nod: return L("고개 까딱 (끄덕)", "Nod", "点头")
+        case .tiltRight: return L("오른쪽으로 갸웃", "Tilt right", "向右歪头")
+        case .tiltLeft: return L("왼쪽으로 갸웃", "Tilt left", "向左歪头")
+        case .shake: return L("도리도리", "Head shake", "摇头")
+        case .stemSingle: return L("기둥 1번 누르기", "Stem press ×1", "捏耳机柄 1 下")
+        case .stemDouble: return L("기둥 2번 누르기", "Stem press ×2", "捏耳机柄 2 下")
+        case .stemTriple: return L("기둥 3번 누르기", "Stem press ×3", "捏耳机柄 3 下")
         }
     }
 
@@ -124,8 +124,19 @@ final class Settings: ObservableObject {
     // 기타
     /// 앱 언어: "system"(기본, 시스템 따르기) / "en" / "ko"
     @Published var language: String { didSet { d.set(language, forKey: "language") } }
-    var isKorean: Bool { language == "ko" || (language == "system" && Settings.systemIsKorean) }
-    static var systemIsKorean: Bool { Locale.preferredLanguages.first?.hasPrefix("ko") ?? false }
+    var isKorean: Bool { uiLang == "ko" }
+    /// 실제로 쓰는 UI 언어: "ko" / "en" / "zh"
+    var uiLang: String { language == "system" ? Settings.systemLang : language }
+    static var systemIsKorean: Bool { systemLang == "ko" }
+    static var systemLang: String {
+        let p = Locale.preferredLanguages.first ?? ""
+        if p.hasPrefix("ko") { return "ko" }
+        if p.hasPrefix("zh") { return "zh" }
+        return "en"
+    }
+    static var systemVoiceLocale: String {
+        switch systemLang { case "ko": return "ko-KR"; case "zh": return "zh-CN"; default: return "en-US" }
+    }
     @Published var showHUD: Bool { didSet { d.set(showHUD, forKey: "showHUD") } }
     @Published var showGuideOnLaunch: Bool { didSet { d.set(showGuideOnLaunch, forKey: "showGuideOnLaunch") } }
 
@@ -151,7 +162,7 @@ final class Settings: ObservableObject {
             "tiltAngle": 18.0,
             "shakeThreshold": 140.0,
             "invertTilt": false,
-            "voiceLocale": Settings.systemIsKorean ? "ko-KR" : "en-US",
+            "voiceLocale": Settings.systemVoiceLocale,
             "autoEnter": false,
             "voiceTargetBundleID": "",
             "captureStem": true,
@@ -180,7 +191,7 @@ final class Settings: ObservableObject {
         shakeThreshold = d.double(forKey: "shakeThreshold")
         invertTilt = d.bool(forKey: "invertTilt")
         actions = (d.dictionary(forKey: "actions") as? [String: String]) ?? [:]
-        voiceLocale = d.string(forKey: "voiceLocale") ?? (Settings.systemIsKorean ? "ko-KR" : "en-US")
+        voiceLocale = d.string(forKey: "voiceLocale") ?? Settings.systemVoiceLocale
         autoEnter = d.bool(forKey: "autoEnter")
         voiceTargetBundleID = d.string(forKey: "voiceTargetBundleID") ?? ""
         captureStem = d.bool(forKey: "captureStem")
@@ -192,7 +203,9 @@ final class Settings: ObservableObject {
     /// 앱 언어를 바꾸면 음성 인식 언어도 한국어/영어에 맞춰 같이 바꿈 (다른 언어를 골라 둔 경우는 그대로)
     func setLanguage(_ lang: String) {
         language = lang
-        if voiceLocale == "ko-KR" || voiceLocale == "en-US" { voiceLocale = isKorean ? "ko-KR" : "en-US" }
+        if ["ko-KR", "en-US", "zh-CN"].contains(voiceLocale) {
+            switch uiLang { case "ko": voiceLocale = "ko-KR"; case "zh": voiceLocale = "zh-CN"; default: voiceLocale = "en-US" }
+        }
     }
 
     func action(for trigger: PodTrigger) -> PodAction {

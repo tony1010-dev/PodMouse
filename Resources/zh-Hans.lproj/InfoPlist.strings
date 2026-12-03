@@ -1,0 +1,3 @@
+"NSMotionUsageDescription" = "PodMouse 通过 AirPods 感知头部动作，用来移动光标和识别手势。";
+"NSMicrophoneUsageDescription" = "PodMouse 使用麦克风，让你可以在 Claude Code、Codex 等应用里用语音写代码。";
+"NSSpeechRecognitionUsageDescription" = "PodMouse 会把你说的话转成文字并帮你输入。";
